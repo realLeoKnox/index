@@ -1,0 +1,5 @@
+added.json
+added.json.tmp
+icons/
+*.bak*
+__pycache__/
