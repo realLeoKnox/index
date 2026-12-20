@@ -147,19 +147,20 @@ def render():
                 badge=f'<span class="badge letter" style="--h:{hue(t)}">{esc((t.strip()[:1] or "?").upper())}</span>'
             sub=de if de and de!=t else (urlparse(u).hostname or "")
             host=urlparse(u).hostname or ""
-            cards.append(f'<div class="card" data-tip="{esc(de or sub)}" data-name="{esc(t)}"><a class="card-main" href="{esc(u)}" target="_blank" rel="noopener noreferrer">{badge}<span class="meta"><span class="name">{esc(t)}</span><span class="desc">{esc(sub)}</span></span><span class="arrow">↗</span></a><button class="detail-btn" type="button" aria-expanded="false" aria-label="查看 {esc(t)} 详情" title="详情">⌄</button><div class="detail"><div class="detail-in"><p class="d-desc">{esc(de or sub)}</p><p class="d-meta"><span class="d-cat">{esc(s["name"])}</span><span class="d-host">{esc(host)}</span></p><p class="d-url">{esc(u)}</p><div class="d-actions"><a class="d-open" href="{esc(u)}" target="_blank" rel="noopener noreferrer">打开站点 ↗</a><button class="d-copy" type="button" data-url="{esc(u)}">复制链接</button></div></div></div></div>')
+            cards.append(f'<div class="card" data-tip="{esc(de or sub)}" data-name="{esc(t)}" data-desc="{esc(de or sub)}" data-url="{esc(u)}" data-host="{esc(host)}" data-cat="{esc(s["name"])}"><a class="card-main" href="{esc(u)}" target="_blank" rel="noopener noreferrer">{badge}<span class="meta"><span class="name">{esc(t)}</span><span class="desc">{esc(sub)}</span></span><span class="arrow">↗</span></a><button class="detail-btn" type="button" aria-expanded="false" aria-label="查看 {esc(t)} 详情" title="详情">⌄</button><div class="detail"><div class="detail-in"><p class="d-desc">{esc(de or sub)}</p><p class="d-meta"><span class="d-cat">{esc(s["name"])}</span><span class="d-host">{esc(host)}</span></p><p class="d-url">{esc(u)}</p><div class="d-actions"><a class="d-open" href="{esc(u)}" target="_blank" rel="noopener noreferrer">打开站点 ↗</a><button class="d-copy" type="button" data-url="{esc(u)}">复制链接</button></div></div></div></div>')
         prev=[]
         for it in s["items"][:8]:
             t2,u2=it.get("title",""),it.get("url",""); ic=find_icon(u2)
             if ic: prev.append(f'<span class="mini"><img src="/icons/{ic}" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'letter\');this.parentNode.style.setProperty(\'--h\',\'{hue(t2)}\');this.parentNode.textContent=\'{esc((t2.strip()[:1] or "?").upper())}\'"></span>')
             else: prev.append(f'<span class="mini letter" style="--h:{hue(t2)}">{esc((t2.strip()[:1] or "?").upper())}</span>')
-        parts.append(f'<section class="section collapsed reveal" data-name="{esc(s["name"])}" style="--i:{si}"><button class="sec-toggle cat-head" type="button" aria-expanded="false" aria-label="展开或收起 {esc(s["name"])}"><span class="cat-top"><h2>{esc(s["name"])}</h2><span class="count">{len(s["items"])} 个链接</span><span class="chev" aria-hidden="true">⌄</span></span><span class="preview">{"".join(prev)}</span></button><div class="grid-wrap"><div class="grid">{"".join(cards)}</div></div></section>')
+        parts.append(f'<section class="section reveal" data-name="{esc(s["name"])}" style="--i:{si}"><button class="sec-toggle cat-head" type="button" aria-expanded="false" aria-label="展开或收起 {esc(s["name"])}"><span class="cat-top"><h2><span class="cat-full">{esc(s["name"])}</span><span class="cat-short">{esc({"IP & Privacy":"IP & Privacy","Internet Speedtest":"Speedtest","Network Diagnostics":"Diagnostics","Dev Tools":"Dev Tools","Daily Tools":"Daily Tools","Technical Community":"Tech Community","NSFW":"NSFW"}.get(s["name"],s["name"]))}</span></h2><span class="count">{len(s["items"])} 个链接</span><span class="chev" aria-hidden="true">⌄</span></span><span class="preview">{"".join(prev)}</span></button><div class="grid-wrap"><div class="grid">{"".join(cards)}</div></div></section>')
     cats="".join(f'<option value="{esc(s["name"])}">' for s in secs)
-    chips="".join(f'<button class="chip" type="button" data-target="{esc(s["name"])}">{esc(s["name"])}<span>{len(s["items"])}</span></button>' for s in secs)
+    SHORT={"IP & Privacy":"IP","Internet Speedtest":"Speed","Network Diagnostics":"Diag","Dev Tools":"Dev","Daily Tools":"Daily","Technical Community":"Tech","NSFW":"NSFW"}
+    chips="".join(f'<button class="chip" type="button" data-target="{esc(s["name"])}" aria-label="{esc(s["name"])}"><span class="chip-short">{esc(SHORT.get(s["name"],s["name"]))}</span><span class="chip-full">{esc(s["name"])}</span><span class="chip-count">{len(s["items"])}</span></button>' for s in secs)
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050508"><script>try{{var t=localStorage.getItem('leo-index-theme');if(t==='light'){{document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f4f5fa';}}}}catch(e){{}}</script><meta name="description" content="Leo's Index · 网络工具与常用站点，随手添加"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367eaff'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050508'/%3E%3Ccircle cx='32' cy='32' r='13' fill='url(%23g)'/%3E%3C/svg%3E"><title>Leo's Index · 网络工具与常用站点</title><style>
 :root{{color-scheme:dark;--bg:#050508;--bg2:#0a0a10;--panel:rgba(10,10,16,.86);--card:rgba(10,10,16,.72);--card-hover:rgba(124,58,237,.06);--text:#f0efe8;--muted:#8e8e9a;--faint:#6b6b78;--border:rgba(255,255,255,.06);--border-hover:rgba(255,255,255,.12);--accent:#00e0ff;--accent2:#7c3aed;--badge-bg:rgba(255,255,255,.96)}}
 *{{box-sizing:border-box}}
-html,body{{overflow-x:hidden}}
+html,body{{overflow-x:hidden;overflow-x:clip}}
 ::selection{{background:rgba(124,58,237,.45);color:#fff}}
 html{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 ::-webkit-scrollbar{{width:10px}}::-webkit-scrollbar-track{{background:transparent}}
@@ -405,13 +406,310 @@ html[data-theme="light"] .detail-btn:hover{{border-color:rgba(14,116,144,.5);bac
 html[data-theme="light"] .d-cat{{border-color:rgba(14,116,144,.4)}}
 html[data-theme="light"] ::-webkit-scrollbar-thumb{{background:rgba(20,20,40,.2)}}
 html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{{background:rgba(20,20,40,.32)}}
-</style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="dots" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div><div id="splash" aria-hidden="true"><p class="s-eyebrow">Leo · Index</p><div class="s-count"><span id="sNum">0</span><small>%</small></div><div class="s-bar"><div class="s-fill" id="sFill"></div></div></div><div class="wrap"><header><p class="eyebrow">Leo · Index</p><h1>{esc(DATA['title'])}</h1><p class="sub">{esc(DATA['desc'])}</p><p class="stats"><span>{total} 个链接</span><i></i><span>{len(secs)} 个分类</span><i></i><span>大家可添加</span></p>
-<nav class="chips" aria-label="分类导航">{chips}<button class="chip chip-all" type="button" id="toggleAll">全部展开</button></nav>
-</header>
+
+
+#progress{{position:fixed;top:0;left:0;height:3px;width:0;z-index:70;background:linear-gradient(90deg,#00e0ff,#7c3aed)}}
+.wrap{{max-width:1180px}}
+header{{min-height:72svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 0 40px;position:relative}}
+h1{{font-size:clamp(44px,8vw,84px)}}
+.sub{{font-size:clamp(15px,2.4vw,19px)}}
+.scroll-hint{{margin-top:44px;color:var(--faint);font-size:12px;letter-spacing:.3em;text-transform:uppercase;animation:hint 2s ease-in-out infinite}}
+@keyframes hint{{0%,100%{{transform:translateY(0);opacity:.55}}50%{{transform:translateY(8px);opacity:1}}}}
+.chips{{touch-action:pan-x pan-y;position:sticky;top:10px;z-index:30;padding:8px;border:1px solid var(--border);border-radius:999px;background:var(--panel);backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.28)}}
+.chip.active{{color:#04121a;background:linear-gradient(90deg,#67eaff,#a78bfa);border-color:transparent;font-weight:700}}
+.chip.active span{{color:rgba(4,18,26,.65)}}
+#toggleAll{{display:none}}
+main{{display:block;padding:10px 0 30px}}
+.section{{margin:0 0 clamp(56px,10vh,110px);border-radius:28px;scroll-margin-top:84px;overflow:visible}}
+.cat-head{{position:sticky;top:74px;z-index:6;padding:20px 24px 14px;border-radius:28px 28px 0 0;background:linear-gradient(180deg,var(--panel),transparent);backdrop-filter:blur(10px);cursor:default}}
+.cat-top h2{{font-size:clamp(20px,3.4vw,30px)}}
+.preview,.chev{{display:none!important}}
+.section .grid{{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:10px 22px 26px}}
+.grid .card{{animation:none;opacity:0;transform:translateY(26px) scale(.985);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1),background .22s,border-color .22s,box-shadow .22s;transition-delay:calc(var(--d,0)*45ms),calc(var(--d,0)*45ms),0s,0s,0s}}
+.grid .card.in{{opacity:1;transform:none}}
+.grid .card.in:hover{{transform:translateY(-3px)}}
+.reveal{{transform:translateY(48px) scale(.99)}}
+@media(max-width:760px){{header{{min-height:58svh;padding:56px 0 28px}}.chips{{top:calc(8px + env(safe-area-inset-top));width:100%;max-width:100%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:6px;gap:6px;border-radius:18px;margin:0 auto 18px;scroll-padding-inline:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}}.chip{{flex:0 0 auto;min-height:40px;padding:8px 12px;font-size:12.5px;white-space:nowrap}}.cat-head{{top:calc(66px + env(safe-area-inset-top));padding:16px 16px 10px}}.section{{scroll-margin-top:calc(78px + env(safe-area-inset-top));margin-bottom:52px;border-radius:22px}}.section .grid{{grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 12px 18px}}}}
+
+/* ===== Liquid Glass iteration ===== */
+:root{{--glass:rgba(22,22,34,.42);--glass-strong:rgba(26,26,40,.55);--glass-border:rgba(255,255,255,.16);--glass-hi:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),inset 1px 0 0 rgba(255,255,255,.08);--glass-shadow:0 18px 44px rgba(0,0,0,.42),0 4px 14px rgba(0,0,0,.3)}}
+html[data-theme="light"]{{--glass:rgba(255,255,255,.42);--glass-strong:rgba(255,255,255,.58);--glass-border:rgba(255,255,255,.65);--glass-hi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(20,20,60,.05),inset 1px 0 0 rgba(255,255,255,.6);--glass-shadow:0 18px 44px rgba(40,40,90,.18),0 4px 14px rgba(40,40,90,.1)}}
+.chips,#addBtn,#themeBtn,#addPanel,#tip,.cat-head{{background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),var(--glass-shadow);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){{.chips,#addBtn,#themeBtn,#addPanel,#tip,.cat-head{{background:var(--glass-strong)}}}}
+.chips{{border-radius:999px;padding:6px;gap:2px;max-width:980px}}
+.chip{{border:1px solid transparent;border-radius:999px;background:transparent;transition:background .25s,color .25s,box-shadow .25s}}
+.chip:hover{{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}}
+html[data-theme="light"] .chip:hover{{background:rgba(255,255,255,.55)}}
+.chip.active{{color:var(--text);background:linear-gradient(135deg,rgba(103,234,255,.32),rgba(167,139,250,.32));border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(124,58,237,.25);font-weight:700}}
+html[data-theme="light"] .chip.active{{color:#171722;background:linear-gradient(135deg,rgba(103,234,255,.45),rgba(167,139,250,.45))}}
+.chip.active .chip-count{{color:inherit;opacity:.65}}
+.chip-short{{display:none}}
+.chip-full{{font-size:13px;color:inherit}}
+.chip-count{{font-size:11px}}
+.cat-head{{top:78px;border-radius:22px;margin:10px 12px 0;padding:14px 18px 10px}}
+#addBtn,#themeBtn{{border-radius:50%}}
+#addPanel{{border-radius:26px}}
+#tip{{border-radius:16px}}
+.section{{scroll-margin-top:92px}}
+@media(max-width:760px){{
+.chips{{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;z-index:45;width:auto;max-width:none;margin:0;padding:6px;border-radius:999px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}}
+.chips::-webkit-scrollbar{{display:none}}
+.chip{{flex:1 0 auto;min-height:44px;padding:8px 10px;justify-content:center}}
+.chip-short{{display:inline;font-size:12.5px;font-weight:600}}
+.chip-full,.chip-count{{display:none}}
+.cat-head{{top:calc(8px + env(safe-area-inset-top));margin:8px 8px 0;padding:12px 14px 8px;border-radius:18px}}
+.section{{scroll-margin-top:calc(16px + env(safe-area-inset-top))}}
+body{{padding-bottom:calc(86px + env(safe-area-inset-bottom))}}
+#addBtn{{bottom:calc(88px + env(safe-area-inset-bottom));right:16px}}
+#addPanel{{bottom:calc(152px + env(safe-area-inset-bottom))}}
+}}
+
+
+/* ===== Layout tightening (Leo screenshot feedback) ===== */
+.wrap{{max-width:1080px;padding:0 20px}}
+header{{min-height:52svh;padding:44px 0 20px;justify-content:center}}
+h1{{font-size:clamp(40px,6.5vw,68px);line-height:1.08}}
+.sub{{margin:14px 0 2px}}
+.stats{{margin-top:14px}}
+.scroll-hint{{margin-top:26px}}
+.chips{{margin:0 auto 20px;top:12px}}
+main{{padding:0 0 8px}}
+.section{{margin:0 0 clamp(28px,4.5vh,44px);scroll-margin-top:88px;border-radius:24px}}
+.cat-head{{top:76px;margin:10px 10px 4px;padding:12px 18px 10px;background:var(--glass-strong)}}
+.cat-top h2{{font-size:clamp(18px,2.6vw,24px)}}
+.section .grid{{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px;padding:12px 18px 20px}}
+.card-main{{padding:15px 42px 15px 15px}}
+footer{{margin-top:4px;padding:26px 24px 34px}}
+@media(max-width:760px){{
+.wrap{{padding:0 14px}}
+header{{min-height:44svh;padding:40px 0 16px}}
+h1{{font-size:clamp(34px,10vw,44px)}}
+.scroll-hint{{margin-top:20px}}
+.section{{margin-bottom:28px;scroll-margin-top:calc(72px + env(safe-area-inset-top));border-radius:20px}}
+.cat-head{{top:calc(8px + env(safe-area-inset-top));margin:8px 8px 2px;padding:11px 14px 9px}}
+.section .grid{{grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 10px 16px}}
+body{{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
+footer{{margin-top:0;padding:24px 16px 20px}}
+}}
+
+@media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}.scroll-hint{{animation:none}}.grid .card{{opacity:1;transform:none;transition:none}}}}
+
+/* theme button inside nav (not fixed) */
+#themeBtn{{position:relative;top:auto;right:auto;flex:0 0 auto;width:40px;height:40px;min-height:40px;margin-left:4px;align-self:center}}
+@media(max-width:760px){{#themeBtn{{position:sticky;right:0;z-index:2;width:44px;height:44px;min-height:44px;margin-left:2px;background:var(--glass-strong)}}}}
+
+/* ===== Sidebar (web) + fixed-height bottom bar (mobile) ===== */
+/* Root cause of giant ellipse: layout layer set .chips{{top:12px}} unconditionally,
+   overriding mobile top:auto, so fixed nav had both top+bottom and stretched full height. */
+@media(min-width:901px){{
+.chips{{position:fixed;left:16px;top:16px;bottom:16px;right:auto;z-index:45;width:224px;max-width:224px;height:auto;margin:0;padding:14px 10px;border-radius:26px;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:4px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}}
+.chips::-webkit-scrollbar{{display:none}}
+.chip{{flex:0 0 auto;width:100%;min-height:44px;height:44px;padding:0 14px;justify-content:flex-start;text-align:left;white-space:nowrap}}
+.chip-short{{display:none}}
+.chip-full{{display:inline;font-size:13px}}
+.chip-count{{display:inline;margin-left:auto}}
+#themeBtn{{position:relative;top:auto;right:auto;flex:0 0 auto;width:44px;height:44px;min-height:44px;margin:auto auto 0;align-self:center}}
+.wrap{{max-width:1080px;margin-left:256px;margin-right:auto;padding:0 28px}}
+footer{{margin-left:256px}}
+header{{min-height:46svh}}
+.cat-head{{top:12px}}
+.section{{scroll-margin-top:24px}}
+}}
+@media(max-width:900px){{
+.chips{{position:fixed;left:12px;right:12px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;width:auto;max-width:none;height:56px;max-height:56px;margin:0;padding:6px;border-radius:999px;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}}
+.chips::-webkit-scrollbar{{display:none}}
+.chip{{flex:0 0 auto;height:42px;min-height:42px;max-height:42px;padding:0 12px;align-self:center;justify-content:center;white-space:nowrap}}
+.chip-short{{display:inline;font-size:12.5px;font-weight:600}}
+.chip-full,.chip-count{{display:none}}
+#themeBtn{{position:sticky;right:0;top:auto;z-index:2;flex:0 0 auto;width:42px;height:42px;min-height:42px;max-height:42px;margin-left:2px;align-self:center;background:var(--glass-strong)}}
+.wrap{{margin-left:auto;max-width:1080px}}
+footer{{margin-left:0}}
+body{{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
+#addBtn{{bottom:calc(80px + env(safe-area-inset-bottom))}}
+#addPanel{{bottom:calc(144px + env(safe-area-inset-bottom))}}
+.cat-head{{top:calc(8px + env(safe-area-inset-top))}}
+.section{{scroll-margin-top:calc(16px + env(safe-area-inset-top))}}
+}}
+
+/* ===== Overflow/overlap fix (Leo screenshots) ===== */
+.cat-head{{box-sizing:border-box;width:auto;max-width:calc(100% - 20px);margin-left:10px;margin-right:10px}}
+.card,.chip,.cat-top h2{{min-width:0}}
+.chip-full{{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:900px){{
+.chips{{overflow:hidden;padding:6px}}
+.chips-scroll{{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding-right:2px}}
+.chips-scroll::-webkit-scrollbar{{display:none}}
+#themeBtn{{position:static;flex:0 0 42px;margin-left:6px}}
+.cat-head{{max-width:calc(100% - 16px);margin-left:8px;margin-right:8px}}
+.section .grid{{grid-template-columns:repeat(3,minmax(0,1fr))}}
+}}
+@media(min-width:901px){{
+.chips{{bottom:auto;height:auto;max-height:calc(100dvh - 32px);overflow:hidden}}
+.chips-scroll{{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}}
+.chips-scroll::-webkit-scrollbar{{display:none}}
+#themeBtn{{margin:10px auto 2px}}
+.wrap{{width:min(1080px,calc(100vw - 292px));margin-left:264px;margin-right:24px}}
+footer{{margin-left:264px;margin-right:24px}}
+}}
+/* ===== Web: independent glass capsules + shell centered (Leo) ===== */
+@media(min-width:901px){{
+:root{{--shell:min(1332px,calc(100vw - 32px));--side-w:224px;--shell-gap:28px;--shell-left:calc((100vw - var(--shell)) / 2)}}
+.chips{{left:var(--shell-left);top:20px;width:var(--side-w);max-width:var(--side-w);padding:0;background:transparent;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;overflow:visible}}
+.chips-scroll{{gap:10px;padding:2px;overflow-y:auto;overflow-x:visible}}
+.chip{{height:48px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),var(--glass-shadow);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}}
+.chip:hover{{background:var(--glass-strong);border-color:var(--glass-border)}}
+.chip.active{{background:linear-gradient(135deg,rgba(103,234,255,.38),rgba(167,139,250,.38))}}
+#themeBtn{{margin:14px auto 2px;border-radius:999px}}
+.wrap{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));max-width:1080px;margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap));margin-right:auto;padding:0}}
+footer{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap));margin-right:auto;box-sizing:border-box}}
+}}
+
+/* ===== Measured-report fix: proportions + long-press preview ===== */
+#tip{{display:none!important}}
+.detail-btn,.detail,.arrow{{display:none!important}}
+.cat-short{{display:none}}
+.card{{-webkit-touch-callout:none}}
+.card-main{{padding-right:16px}}
+.info-btn{{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--muted);background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--glass-hi);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .18s,transform .18s,color .18s}}
+.card:hover .info-btn,.card:focus-within .info-btn{{opacity:1;pointer-events:auto;transform:none}}
+.info-btn:hover{{color:var(--accent)}}
+#popBackdrop{{position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s}}
+#popBackdrop.show{{opacity:1;pointer-events:auto}}
+#pop{{position:fixed;z-index:65;width:min(360px,calc(100vw - 24px));padding:18px;border-radius:24px;background:var(--glass-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),var(--glass-shadow);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);opacity:0;pointer-events:none;transform:translateY(10px) scale(.98);transition:opacity .22s cubic-bezier(.16,1,.3,1),transform .22s cubic-bezier(.16,1,.3,1)}}
+#pop.show{{opacity:1;pointer-events:auto;transform:none}}
+#pop h3{{margin:0 34px 6px 0;font-size:17px;line-height:1.3;word-break:break-word}}
+#pop .p-desc{{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.6}}
+#pop .p-meta{{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:12px}}
+#pop .p-url{{margin:0 0 14px;font-size:12.5px;color:var(--faint);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}}
+#popClose{{position:absolute;top:10px;right:10px;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px;color:var(--muted);background:rgba(255,255,255,.06)}}
+@media(min-width:1200px){{
+:root{{--shell:min(1280px,calc(100vw - 32px));--side-w:184px;--shell-gap:24px;--shell-left:calc((100vw - var(--shell))/2)}}
+.chips{{left:var(--shell-left);top:50%;transform:translateY(-50%);width:var(--side-w);max-width:var(--side-w)}}
+.chips-scroll{{gap:8px}}
+.chip{{height:42px;min-height:42px;padding:0 16px;width:100%}}
+.chip-full{{font-size:13.5px}}
+.wrap{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));max-width:none;margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap));padding:0}}
+footer{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap))}}
+header{{min-height:240px;padding:36px 0 24px;align-items:flex-start;text-align:left;justify-content:center}}
+.eyebrow{{justify-content:flex-start}}
+.stats{{justify-content:flex-start}}
+.scroll-hint{{display:none}}
+.section .grid{{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:12px 18px 20px}}
+.cat-head{{height:48px;min-height:48px;max-height:48px;margin:10px 10px 2px;padding:0 18px;justify-content:center}}
+.cat-top{{flex-wrap:nowrap;min-width:0}}
+.cat-top h2{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.count{{flex:0 0 auto;white-space:nowrap}}
+}}
+@media(min-width:901px) and (max-width:1199px){{
+:root{{--shell:calc(100vw - 32px);--side-w:160px;--shell-gap:20px;--shell-left:16px}}
+.chips{{left:var(--shell-left);top:50%;transform:translateY(-50%);width:var(--side-w);max-width:var(--side-w)}}
+.chips-scroll{{gap:8px}}
+.chip{{height:42px;min-height:42px;padding:0 14px;width:100%}}
+.chip-full{{font-size:12.5px}}
+.wrap{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));max-width:none;margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap));padding:0}}
+footer{{width:calc(var(--shell) - var(--side-w) - var(--shell-gap));margin-left:calc(var(--shell-left) + var(--side-w) + var(--shell-gap))}}
+header{{min-height:230px;padding:32px 0 22px;align-items:flex-start;text-align:left;justify-content:center}}
+.eyebrow,.stats{{justify-content:flex-start}}
+.scroll-hint{{display:none}}
+.section .grid{{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:12px 16px 20px}}
+.cat-head{{height:48px;min-height:48px;max-height:48px;margin:10px 10px 2px;padding:0 16px;justify-content:center}}
+.cat-top{{flex-wrap:nowrap;min-width:0}}
+.cat-top h2{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.count{{flex:0 0 auto;white-space:nowrap}}
+}}
+@media(max-width:900px){{
+.wrap{{padding:0 16px}}
+header{{min-height:0;padding:calc(52px + env(safe-area-inset-top)) 0 18px;justify-content:flex-start;position:relative}}
+.eyebrow{{margin-bottom:10px}}
+h1{{font-size:36px;line-height:1.15}}
+.sub{{margin:10px 0 2px;font-size:14.5px}}
+.stats{{margin-top:10px}}
+.scroll-hint{{display:none}}
+#themeBtn.in-hero{{position:absolute;top:calc(2px + env(safe-area-inset-top));right:0;width:42px;height:42px;min-height:42px;margin:0;z-index:5}}
+.section{{margin-bottom:26px;border-radius:20px}}
+.cat-head{{height:46px;min-height:46px;max-height:46px;width:auto;max-width:calc(100% - 16px);margin:8px 8px 2px;padding:0 14px;justify-content:center;border-radius:16px}}
+.cat-top{{flex-wrap:nowrap;min-width:0;width:100%}}
+.cat-top h2{{font-size:15px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}
+.cat-full{{display:none}}
+.cat-short{{display:inline}}
+.count{{flex:0 0 auto;white-space:nowrap;margin-left:auto}}
+.section .grid{{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 10px 16px}}
+.card-main{{padding:14px 6px 13px;min-height:104px}}
+.name{{font-size:12px;line-height:1.35;word-break:normal;overflow-wrap:normal;hyphens:none}}
+.meta{{width:100%;min-width:0}}
+.info-btn{{display:none}}
+.chips{{left:12px;right:12px;height:54px;max-height:54px;padding:6px}}
+.chips-scroll{{gap:2px;padding-right:0;overflow-x:hidden}}
+.chip{{flex:1 1 0;min-width:0;height:42px;min-height:42px;max-height:42px;padding:0 2px}}
+.chip-short{{font-size:11.5px;white-space:nowrap}}
+body{{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+footer{{margin-top:0;padding:24px 72px 26px}}
+#addBtn{{bottom:calc(80px + env(safe-area-inset-bottom));right:16px}}
+#pop{{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));width:auto;transform:translateY(16px)}}
+#pop.show{{transform:none}}
+}}
+@media(prefers-reduced-motion:reduce){{#pop,#popBackdrop,.info-btn{{transition:none}}}}
+
+/* ===== Remove outer frame around web sidebar capsules (Leo) ===== */
+@media(min-width:901px){{
+.chips,.chips-scroll{{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}}
+.chips{{padding:0!important;overflow:visible!important}}
+.chips-scroll{{gap:12px;padding:8px 6px;overflow-y:auto;overflow-x:visible}}
+.chip{{box-shadow:var(--glass-hi),0 6px 18px rgba(20,16,60,.10)!important}}
+}}
+
+/* ===== Back-to-top capsule (Leo) ===== */
+#topBtn{{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--glass-hi),0 6px 18px rgba(20,16,60,.10);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .25s,transform .25s,color .2s,background .2s}}
+#topBtn.show{{opacity:1;pointer-events:auto;transform:none}}
+#topBtn:hover{{color:var(--accent);background:var(--glass-strong)}}
+#topBtn:active{{transform:scale(.96)}}
+#topBtn .top-arrow{{font-size:15px;line-height:1}}
+#topBtn .top-text{{font-size:13px;font-weight:600;letter-spacing:.04em}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){{#topBtn{{background:var(--glass-strong)}}}}
+@media(min-width:901px){{
+#topBtn{{width:calc(100% - 12px);height:42px;min-height:42px;margin:12px 6px 2px;padding:0 16px;border-radius:999px}}
+}}
+@media(max-width:900px){{
+#topBtn{{position:fixed;left:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:45;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}}
+#topBtn .top-text{{display:none}}
+#topBtn .top-arrow{{font-size:17px}}
+}}
+@media(prefers-reduced-motion:reduce){{#topBtn{{transition:none;transform:none}}}}
+
+
+/* ===== Contrast fix: dark capsules + light title capsule (Leo) ===== */
+/* Dark: raise secondary text globally (footer/desc/url were --faint #6b6b78, ~3.9:1) */
+html:not([data-theme="light"]){{--muted:#bcbcc9;--faint:#a2a2b0}}
+html:not([data-theme="light"]) .chip{{color:#f0f0f5;font-weight:560;background:rgba(40,40,60,.58);border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 6px 18px rgba(0,0,0,.35)!important}}
+html:not([data-theme="light"]) .chip .chip-count,html:not([data-theme="light"]) .chip .chip-short,html:not([data-theme="light"]) .chip .chip-full{{color:inherit;opacity:1}}
+html:not([data-theme="light"]) .chip .chip-count{{color:#cfcfdd;font-weight:600}}
+html:not([data-theme="light"]) .chip:hover{{color:#fff;background:rgba(56,56,80,.66);border-color:rgba(255,255,255,.36)}}
+html:not([data-theme="light"]) .chip.active{{color:#0d1526;background:linear-gradient(135deg,rgba(103,234,255,.88),rgba(167,139,250,.88));border-color:rgba(255,255,255,.55);font-weight:750}}
+html:not([data-theme="light"]) .chip.active .chip-count{{color:rgba(13,21,38,.80)}}
+html:not([data-theme="light"]) #themeBtn,html:not([data-theme="light"]) #topBtn{{color:#f0f0f5;border-color:rgba(255,255,255,.24)}}
+html:not([data-theme="light"]) .cat-head{{background:rgba(32,32,50,.58);border-color:rgba(255,255,255,.20)}}
+html:not([data-theme="light"]) .count{{color:#cfcfdd;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}}
+html:not([data-theme="light"]) .chips{{border-color:rgba(255,255,255,.22)}}
+@media(max-width:900px){{html:not([data-theme="light"]) .chips{{background:rgba(32,32,50,.62)}}}}
+/* Light: title capsule blends in — more transparent, softer shadow/border, calmer type */
+html[data-theme="light"]{{--faint:#55556a}}
+html[data-theme="light"] .cat-head{{background:rgba(255,255,255,.30);border-color:rgba(20,20,60,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 14px rgba(40,40,90,.06);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}}
+html[data-theme="light"] .cat-top h2{{font-size:17px;font-weight:750;letter-spacing:.07em;filter:none}}
+@media(max-width:900px){{html[data-theme="light"] .cat-top h2{{font-size:15px}}}}
+html[data-theme="light"] .count{{color:#45455a;background:rgba(20,20,60,.05);border-color:rgba(20,20,60,.08)}}
+html[data-theme="light"] .chip{{color:#26263a;background:rgba(255,255,255,.40);border-color:rgba(20,20,60,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(40,40,90,.07)!important}}
+html[data-theme="light"] .chip .chip-count{{color:#55556a;opacity:1}}
+html[data-theme="light"] .chip:hover{{color:#171722;background:rgba(255,255,255,.62)}}
+html[data-theme="light"] .chip.active{{color:#14142a;background:linear-gradient(135deg,rgba(103,234,255,.55),rgba(167,139,250,.55));border-color:rgba(20,20,60,.10)}}
+html[data-theme="light"] .chip.active .chip-count{{color:rgba(20,20,42,.75)}}
+html[data-theme="light"] #themeBtn,html[data-theme="light"] #topBtn{{color:#33334a}}
+
+</style></head><body><div id="progress"></div><canvas id="bg" aria-hidden="true"></canvas><canvas id="dots" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div><div id="splash" aria-hidden="true"><p class="s-eyebrow">Leo · Index</p><div class="s-count"><span id="sNum">0</span><small>%</small></div><div class="s-bar"><div class="s-fill" id="sFill"></div></div></div><div class="wrap"><header><p class="eyebrow">Leo · Index</p><h1>{esc(DATA['title'])}</h1><p class="sub">{esc(DATA['desc'])}</p><p class="stats"><span>{total} 个链接</span><i></i><span>{len(secs)} 个分类</span><i></i><span>大家可添加</span></p>
+<p class="scroll-hint">Scroll \u2193</p></header><nav class="chips" aria-label="分类导航"><div class="chips-scroll">{chips}</div><button id="themeBtn" type="button" aria-label="切换到亮色主题" aria-pressed="false" title="切换亮/暗主题"><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="topBtn" type="button" aria-label="返回顶部" title="返回顶部"><span class="top-arrow" aria-hidden="true">\u2191</span><span class="top-text">Top</span></button><button class="chip chip-all" type="button" id="toggleAll">全部展开</button></nav>
 <main>{''.join(parts)}</main></div>
 <footer><p style="margin:0 0 6px;color:var(--muted)">Leo's Index</p><p style="margin:0">{total} 个链接 · 大家都能添加，只能加不能删</p></footer>
 <div id="tip" role="tooltip" hidden></div>
-<button id="themeBtn" type="button" aria-label="切换到亮色主题" aria-pressed="false" title="切换亮/暗主题"><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="addBtn" type="button" aria-label="添加链接" aria-expanded="false" title="添加链接">＋</button>
+<button id="addBtn" type="button" aria-label="添加链接" aria-expanded="false" title="添加链接">＋</button>
 <div id="addPanel" hidden><h3>添加链接</h3><form id="addForm"><input id="fTitle" placeholder="标题" maxlength="80" required>
 <input id="fUrl" placeholder="https://…" maxlength="500" required>
 <input id="fDesc" placeholder="一句话介绍（可选）" maxlength="80">
@@ -634,6 +932,81 @@ try{{localStorage.setItem('leo-index-theme',light?'light':'dark');}}catch(e){{}}
 sync();}});
 sync();}})();
 </script>
+
+<script>
+(()=>{{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.section').forEach(sec=>{{[...sec.querySelectorAll('.card')].forEach((c,i)=>c.style.setProperty('--d',i%12));}});
+const cards=[...document.querySelectorAll('.card')];
+if(reduced||!('IntersectionObserver' in window))cards.forEach(c=>c.classList.add('in'));
+else{{const io=new IntersectionObserver(es=>{{for(const e of es)if(e.isIntersecting){{e.target.classList.add('in');io.unobserve(e.target);}}}},{{threshold:.08,rootMargin:'0px 0px -4% 0px'}});cards.forEach(c=>io.observe(c));}}
+document.querySelectorAll('.sec-toggle').forEach(b=>b.addEventListener('click',e=>{{e.preventDefault();e.stopImmediatePropagation();}},{{capture:true}}));
+const bar=document.getElementById('progress'),secs=[...document.querySelectorAll('.section')],chips=[...document.querySelectorAll('.chip[data-target]')];
+let tick=false;
+function onScroll(){{if(tick)return;tick=true;requestAnimationFrame(()=>{{tick=false;
+const h=document.documentElement,max=h.scrollHeight-innerHeight;
+bar.style.width=(max>0?scrollY/max*100:0)+'%';
+let cur=null;for(const sec of secs){{if(sec.getBoundingClientRect().top<innerHeight*.42)cur=sec;}}
+chips.forEach(ch=>{{const on=!!cur&&ch.dataset.target===cur.dataset.name;if(on&&!ch.classList.contains('active')){{const nav=ch.parentElement;nav.scrollTo({{left:ch.offsetLeft-(nav.clientWidth-ch.offsetWidth)/2,behavior:'smooth'}});}}ch.classList.toggle('active',on);}});}});}}
+addEventListener('scroll',onScroll,{{passive:true}});onScroll();
+}})();
+</script>
+
+<div id="popBackdrop" hidden></div>
+<div id="pop" role="dialog" aria-modal="false" aria-label="链接详情" hidden>
+<button id="popClose" type="button" aria-label="关闭详情">✕</button>
+<h3 id="popName"></h3><p class="p-desc" id="popDesc"></p>
+<p class="p-meta"><span class="d-cat" id="popCat"></span><span class="d-host" id="popHost"></span></p>
+<p class="p-url" id="popUrl"></p>
+<div class="d-actions"><a class="d-open" id="popOpen" href="#" target="_blank" rel="noopener noreferrer">打开站点 ↗</a><button class="d-copy" id="popCopy" type="button">复制链接</button></div>
+</div>
+<script>
+(()=>{{const pop=document.getElementById('pop'),bd=document.getElementById('popBackdrop');
+const nameEl=document.getElementById('popName'),descEl=document.getElementById('popDesc'),catEl=document.getElementById('popCat'),hostEl=document.getElementById('popHost'),urlEl=document.getElementById('popUrl'),openEl=document.getElementById('popOpen'),copyBtn=document.getElementById('popCopy');
+let curUrl='',suppress=false,timer=0,sx=0,sy=0,pressCard=null;
+document.querySelectorAll('.card').forEach(card=>{{
+ const b=document.createElement('button');b.type='button';b.className='info-btn';b.textContent='ⓘ';
+ b.setAttribute('aria-label','查看 '+(card.dataset.name||'')+' 详情');b.title='详情';
+ b.addEventListener('click',e=>{{e.preventDefault();e.stopPropagation();openPop(card);}});
+ card.appendChild(b);}});
+function openPop(card){{curUrl=card.dataset.url||'';
+ nameEl.textContent=card.dataset.name||'';descEl.textContent=card.dataset.desc||'';
+ catEl.textContent=card.dataset.cat||'';hostEl.textContent=card.dataset.host||'';
+ urlEl.textContent=curUrl;openEl.href=curUrl;copyBtn.textContent='复制链接';
+ pop.hidden=false;bd.hidden=false;
+ if(innerWidth>900){{const r=card.getBoundingClientRect();pop.style.left='0px';pop.style.top='0px';
+  const pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let left=Math.max(12,Math.min(r.left+r.width/2-pw/2,innerWidth-pw-12));
+  let top=r.bottom+10;if(top+ph>innerHeight-12)top=Math.max(12,r.top-ph-10);
+  pop.style.left=left+'px';pop.style.top=top+'px';pop.style.bottom='auto';}}
+ else{{pop.style.left='';pop.style.top='';pop.style.bottom='';}}
+ requestAnimationFrame(()=>{{pop.classList.add('show');bd.classList.add('show');}});}}
+function closePop(){{pop.classList.remove('show');bd.classList.remove('show');
+ setTimeout(()=>{{if(!pop.classList.contains('show')){{pop.hidden=true;bd.hidden=true;}}}},230);}}
+document.getElementById('popClose').addEventListener('click',closePop);
+bd.addEventListener('click',closePop);
+document.addEventListener('keydown',e=>{{if(e.key==='Escape')closePop();}});
+addEventListener('scroll',()=>{{if(innerWidth>900&&pop.classList.contains('show'))closePop();}},{{passive:true}});
+copyBtn.addEventListener('click',()=>{{const done=()=>{{copyBtn.textContent='已复制 ✓';setTimeout(()=>copyBtn.textContent='复制链接',1600);}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(curUrl).then(done).catch(()=>{{}});
+ else{{const ta=document.createElement('textarea');ta.value=curUrl;document.body.appendChild(ta);ta.select();try{{document.execCommand('copy');done();}}catch(e){{}}ta.remove();}}}});
+document.addEventListener('contextmenu',e=>{{if(e.target.closest('.card'))e.preventDefault();}});
+document.addEventListener('pointerdown',e=>{{if(e.target.closest('.info-btn')||pop.contains(e.target))return;
+ const card=e.target.closest('.card');if(!card)return;
+ pressCard=card;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+ timer=setTimeout(()=>{{suppress=true;openPop(card);if(navigator.vibrate)navigator.vibrate(8);}},450);}},{{passive:true}});
+document.addEventListener('pointermove',e=>{{if(pressCard&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){{clearTimeout(timer);pressCard=null;}}}},{{passive:true}});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{{clearTimeout(timer);pressCard=null;}},{{passive:true}}));
+document.addEventListener('click',e=>{{if(suppress&&e.target.closest('.card-main')){{e.preventDefault();e.stopPropagation();suppress=false;}}}},true);
+/* theme button: hero on mobile, sidebar on web */
+const themeBtn=document.getElementById('themeBtn'),topBtn=document.getElementById('topBtn'),nav=document.querySelector('.chips'),header=document.querySelector('header'),toggleAll=document.getElementById('toggleAll');
+function placeTheme(){{if(!themeBtn)return;
+ if(innerWidth<=900){{themeBtn.classList.add('in-hero');header.appendChild(themeBtn);if(topBtn)document.body.appendChild(topBtn);}}
+ else{{themeBtn.classList.remove('in-hero');if(topBtn)nav.insertBefore(topBtn,toggleAll);nav.insertBefore(themeBtn,topBtn||toggleAll);}}}}
+if(topBtn){{const onScrollTop=()=>topBtn.classList.toggle('show',scrollY>600);addEventListener('scroll',onScrollTop,{{passive:true}});onScrollTop();
+ topBtn.addEventListener('click',()=>scrollTo({{top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}}));}}
+placeTheme();let rt;addEventListener('resize',()=>{{clearTimeout(rt);rt=setTimeout(placeTheme,120);}});
+}})();
+</script>
 </body></html>"""
 
 class H(BaseHTTPRequestHandler):
@@ -672,5 +1045,5 @@ if __name__=="__main__":
     if "--fetch-icons" in sys.argv:
         fetch_all_icons()
     else:
-        threading.Thread(target=lambda: fetch_all_icons(),daemon=True).start()
+        pass
         ThreadingHTTPServer(("127.0.0.1",8796),H).serve_forever()
