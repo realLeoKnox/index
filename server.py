@@ -156,8 +156,8 @@ def render():
         parts.append(f'<section class="section collapsed reveal" data-name="{esc(s["name"])}" style="--i:{si}"><button class="sec-toggle cat-head" type="button" aria-expanded="false" aria-label="展开或收起 {esc(s["name"])}"><span class="cat-top"><h2>{esc(s["name"])}</h2><span class="count">{len(s["items"])} 个链接</span><span class="chev" aria-hidden="true">⌄</span></span><span class="preview">{"".join(prev)}</span></button><div class="grid-wrap"><div class="grid">{"".join(cards)}</div></div></section>')
     cats="".join(f'<option value="{esc(s["name"])}">' for s in secs)
     chips="".join(f'<button class="chip" type="button" data-target="{esc(s["name"])}">{esc(s["name"])}<span>{len(s["items"])}</span></button>' for s in secs)
-    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050508"><meta name="description" content="Leo's Index · 网络工具与常用站点，随手添加"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367eaff'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050508'/%3E%3Ccircle cx='32' cy='32' r='13' fill='url(%23g)'/%3E%3C/svg%3E"><title>Leo's Index · 网络工具与常用站点</title><style>
-:root{{--bg:#050508;--bg2:#0a0a10;--panel:rgba(10,10,16,.86);--card:rgba(10,10,16,.72);--card-hover:rgba(124,58,237,.06);--text:#f0efe8;--muted:#8e8e9a;--faint:#6b6b78;--border:rgba(255,255,255,.06);--border-hover:rgba(255,255,255,.12);--accent:#00e0ff;--accent2:#7c3aed;--badge-bg:rgba(255,255,255,.96)}}
+    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050508"><script>try{{var t=localStorage.getItem('leo-index-theme');if(t==='light'){{document.documentElement.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f4f5fa';}}}}catch(e){{}}</script><meta name="description" content="Leo's Index · 网络工具与常用站点，随手添加"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2367eaff'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050508'/%3E%3Ccircle cx='32' cy='32' r='13' fill='url(%23g)'/%3E%3C/svg%3E"><title>Leo's Index · 网络工具与常用站点</title><style>
+:root{{color-scheme:dark;--bg:#050508;--bg2:#0a0a10;--panel:rgba(10,10,16,.86);--card:rgba(10,10,16,.72);--card-hover:rgba(124,58,237,.06);--text:#f0efe8;--muted:#8e8e9a;--faint:#6b6b78;--border:rgba(255,255,255,.06);--border-hover:rgba(255,255,255,.12);--accent:#00e0ff;--accent2:#7c3aed;--badge-bg:rgba(255,255,255,.96)}}
 *{{box-sizing:border-box}}
 html,body{{overflow-x:hidden}}
 ::selection{{background:rgba(124,58,237,.45);color:#fff}}
@@ -354,13 +354,64 @@ main{{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;padd
 .card.expanded .detail-in{{padding:4px 16px 16px}}
 }}
 @media (prefers-reduced-motion: reduce){{.detail,.detail-btn,.d-open{{transition:none}}}}
+
+/* theme toggle */
+#themeBtn{{position:fixed;top:16px;right:16px;z-index:40;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--panel);border:1px solid var(--border-hover);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px);transition:color .2s,border-color .2s,transform .2s}}
+#themeBtn:hover{{color:var(--accent);border-color:var(--accent)}}
+#themeBtn:active{{transform:scale(.94)}}
+#themeBtn svg{{width:20px;height:20px;display:block}}
+#themeBtn .ico-moon{{display:none}}
+html[data-theme="light"] #themeBtn .ico-sun{{display:none}}
+html[data-theme="light"] #themeBtn .ico-moon{{display:block}}
+@media(max-width:560px){{#themeBtn{{top:calc(12px + env(safe-area-inset-top));right:12px}}}}
+@media (prefers-reduced-motion: reduce){{#themeBtn{{transition:none}}}}
+/* light theme */
+html[data-theme="light"]{{--bg:#f4f5fa;--bg2:#eceef6;--panel:rgba(255,255,255,.92);--card:rgba(255,255,255,.78);--card-hover:rgba(124,58,237,.07);--text:#171722;--muted:#4c4c5c;--faint:#65657a;--border:rgba(20,20,40,.09);--border-hover:rgba(20,20,40,.2);--accent:#0e7490;--accent2:#7c3aed;--badge-bg:#fff;color-scheme:light}}
+html[data-theme="light"] body::before{{background-image:linear-gradient(rgba(20,20,60,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(20,20,60,.05) 1px,transparent 1px)}}
+html[data-theme="light"] #bg{{opacity:.5}}
+html[data-theme="light"] #dots{{opacity:.45}}
+html[data-theme="light"] .grain{{opacity:.014}}
+html[data-theme="light"] h1{{background:linear-gradient(90deg,#171722 0%,#0891b2 55%,#7c3aed 100%);-webkit-background-clip:text;background-clip:text}}
+html[data-theme="light"] .stats i{{background:rgba(20,20,40,.3)}}
+html[data-theme="light"] button.primary{{color:#fff}}
+html[data-theme="light"] button.primary:hover{{background:#2a2a3a;color:#fff}}
+html[data-theme="light"] #addBtn,html[data-theme="light"] #themeBtn{{box-shadow:0 8px 24px rgba(40,40,80,.16)}}
+html[data-theme="light"] #addPanel{{box-shadow:0 18px 50px rgba(40,40,80,.2)}}
+html[data-theme="light"] #addForm input{{background:#fff}}
+html[data-theme="light"] .chip{{background:rgba(255,255,255,.65)}}
+html[data-theme="light"] .chip:hover{{border-color:rgba(14,116,144,.5)}}
+html[data-theme="light"] .sec-head{{background:linear-gradient(180deg,rgba(244,245,250,.9) 55%,rgba(244,245,250,0))}}
+html[data-theme="light"] .sec-head h2,html[data-theme="light"] .cat-top h2{{background:linear-gradient(135deg,#0891b2,#7c3aed);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px rgba(8,145,178,.18))}}
+html[data-theme="light"] .count{{background:rgba(20,20,40,.05)}}
+html[data-theme="light"] .rule{{background:linear-gradient(90deg,rgba(8,145,178,.4),rgba(124,58,237,.4),rgba(20,20,40,.06))}}
+html[data-theme="light"] .card{{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.55)),var(--card);box-shadow:0 2px 10px rgba(40,40,80,.07)}}
+html[data-theme="light"] .card:hover{{background:var(--card-hover);border-color:rgba(124,58,237,.35);box-shadow:0 14px 34px rgba(40,40,80,.14),0 8px 28px rgba(124,58,237,.12)}}
+html[data-theme="light"] .badge{{box-shadow:inset 0 0 0 1px rgba(20,20,40,.08),0 5px 16px rgba(40,40,80,.14)}}
+html[data-theme="light"] #tip{{border-color:rgba(20,20,40,.1);background:rgba(255,255,255,.96);box-shadow:0 14px 36px rgba(40,40,80,.18)}}
+html[data-theme="light"] #tip .tip-name{{background:linear-gradient(90deg,#0891b2,#7c3aed);-webkit-background-clip:text;background-clip:text}}
+html[data-theme="light"] #splash{{background:#f4f5fa}}
+html[data-theme="light"] #splash .s-eyebrow{{color:#65657a}}
+html[data-theme="light"] #splash .s-count{{color:#171722}}
+html[data-theme="light"] #splash .s-count small{{color:#0891b2}}
+html[data-theme="light"] #splash .s-bar{{background:rgba(20,20,40,.14)}}
+html[data-theme="light"] .section{{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.4) 55%),rgba(255,255,255,.55);box-shadow:0 10px 34px rgba(40,40,80,.09)}}
+html[data-theme="light"] .section::before{{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(124,58,237,.1),rgba(8,145,178,.05) 45%,transparent 70%)}}
+html[data-theme="light"] .section:hover{{border-color:rgba(124,58,237,.35);box-shadow:0 18px 44px rgba(40,40,80,.13),0 10px 36px rgba(124,58,237,.1)}}
+html[data-theme="light"] .section:not(.collapsed){{border-color:rgba(8,145,178,.4)}}
+html[data-theme="light"] .mini{{box-shadow:inset 0 0 0 1px rgba(20,20,40,.08),0 4px 12px rgba(40,40,80,.16)}}
+html[data-theme="light"] .card.expanded{{border-color:rgba(8,145,178,.45);box-shadow:0 16px 38px rgba(40,40,80,.14),0 8px 28px rgba(124,58,237,.1)}}
+html[data-theme="light"] .detail-btn{{background:rgba(20,20,40,.05)}}
+html[data-theme="light"] .detail-btn:hover{{border-color:rgba(14,116,144,.5);background:rgba(14,116,144,.08)}}
+html[data-theme="light"] .d-cat{{border-color:rgba(14,116,144,.4)}}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{{background:rgba(20,20,40,.2)}}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{{background:rgba(20,20,40,.32)}}
 </style></head><body><canvas id="bg" aria-hidden="true"></canvas><canvas id="dots" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div><div id="splash" aria-hidden="true"><p class="s-eyebrow">Leo · Index</p><div class="s-count"><span id="sNum">0</span><small>%</small></div><div class="s-bar"><div class="s-fill" id="sFill"></div></div></div><div class="wrap"><header><p class="eyebrow">Leo · Index</p><h1>{esc(DATA['title'])}</h1><p class="sub">{esc(DATA['desc'])}</p><p class="stats"><span>{total} 个链接</span><i></i><span>{len(secs)} 个分类</span><i></i><span>大家可添加</span></p>
 <nav class="chips" aria-label="分类导航">{chips}<button class="chip chip-all" type="button" id="toggleAll">全部展开</button></nav>
 </header>
 <main>{''.join(parts)}</main></div>
 <footer><p style="margin:0 0 6px;color:var(--muted)">Leo's Index</p><p style="margin:0">{total} 个链接 · 大家都能添加，只能加不能删</p></footer>
 <div id="tip" role="tooltip" hidden></div>
-<button id="addBtn" type="button" aria-label="添加链接" aria-expanded="false" title="添加链接">＋</button>
+<button id="themeBtn" type="button" aria-label="切换到亮色主题" aria-pressed="false" title="切换亮/暗主题"><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="addBtn" type="button" aria-label="添加链接" aria-expanded="false" title="添加链接">＋</button>
 <div id="addPanel" hidden><h3>添加链接</h3><form id="addForm"><input id="fTitle" placeholder="标题" maxlength="80" required>
 <input id="fUrl" placeholder="https://…" maxlength="500" required>
 <input id="fDesc" placeholder="一句话介绍（可选）" maxlength="80">
@@ -567,6 +618,21 @@ if(cp){{const url=cp.dataset.url;const done=()=>{{cp.textContent='已复制 ✓'
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>{{}});
 else{{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{{document.execCommand('copy');done();}}catch(err){{}}ta.remove();}}}}}});
 document.addEventListener('keydown',e=>{{if(e.key==='Escape'){{document.querySelectorAll('.card.expanded').forEach(c=>{{c.classList.remove('expanded');const b=c.querySelector('.detail-btn');if(b)b.setAttribute('aria-expanded','false');}});}}}});}})();
+</script>
+
+<script>
+(()=>{{const btn=document.getElementById('themeBtn');if(!btn)return;
+const meta=document.querySelector('meta[name="theme-color"]');
+function sync(){{const light=document.documentElement.dataset.theme==='light';
+btn.setAttribute('aria-pressed',String(light));
+btn.setAttribute('aria-label',light?'切换到暗色主题':'切换到亮色主题');
+if(meta)meta.content=light?'#f4f5fa':'#050508';}}
+btn.addEventListener('click',()=>{{
+const light=document.documentElement.dataset.theme!=='light';
+if(light)document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;
+try{{localStorage.setItem('leo-index-theme',light?'light':'dark');}}catch(e){{}}
+sync();}});
+sync();}})();
 </script>
 </body></html>"""
 
